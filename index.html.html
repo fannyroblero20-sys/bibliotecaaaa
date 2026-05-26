@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lumina — Biblioteca Virtual</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #0f0c08;
+  --paper: #f9f3e8;
+  --gold: #b8862a;
+  --gold-bright: #d4a040;
+  --gold-pale: #e8c870;
+  --amber: #7a4a10;
+  --rust: #8a3520;
+  --forest: #1a4a28;
+  --smoke: rgba(249,243,232,0.08);
+  --border: rgba(184,134,42,0.28);
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--ink);
+  color: var(--paper);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ─── FONDO ─── */
+.scene {
+  position: fixed; inset: 0; z-index: 0; overflow: hidden;
+  background: radial-gradient(ellipse 120% 80% at 15% 0%, #1e1006 0%, transparent 55%),
+              radial-gradient(ellipse 80% 100% at 85% 100%, #120a04 0%, transparent 50%),
+              #090604;
+}
+.scene::after {
+  content: '';
+  position: absolute; inset: 0;
+  background-image:
+    radial-gradient(circle 1px at 20% 30%, rgba(184,134,42,.35) 0%, transparent 100%),
+    radial-gradient(circle 1px at 75% 15%, rgba(184,134,42,.25) 0%, transparent 100%),
+    radial-gradient(circle 1px at 50% 70%, rgba(184,134,42,.2) 0%, transparent 100%),
+    radial-gradient(circle 1px at 90% 55%, rgba(184,134,42,.3) 0%, transparent 100%),
+    radial-gradient(circle 1px at 10% 80%, rgba(184,134,42,.2) 0%, transparent 100%);
+}
+
+.flame-wrap { position: absolute; bottom: 0; left: 0; right: 0; height: 100%; pointer-events: none; }
+
+.candle { position: absolute; bottom: 0; transform-origin: bottom center; }
+.candle-body { width: 4px; border-radius: 2px 2px 0 0; background: linear-gradient(to top, #c9922a, #f0d090); margin: 0 auto; }
+.candle-flame {
+  width: 10px; height: 16px; margin: 0 auto -2px;
+  background: radial-gradient(ellipse at 50% 70%, #fff 0%, #ffe566 30%, #ff8800 70%, transparent 100%);
+  border-radius: 50% 50% 40% 40%;
+  filter: blur(1.5px);
+  animation: flameAnim 1.8s ease-in-out infinite alternate;
+  transform-origin: bottom center;
+}
+@keyframes flameAnim {
+  0% { transform: scaleX(1) scaleY(1) rotate(-1deg); filter: blur(1px); }
+  100% { transform: scaleX(0.85) scaleY(1.12) rotate(1.5deg); filter: blur(2px); }
+}
+.candle-glow {
+  position: absolute; top: -30px; left: 50%; transform: translateX(-50%);
+  width: 40px; height: 40px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,180,50,.4) 0%, transparent 70%);
+  animation: glowPulse 2s ease-in-out infinite alternate;
+}
+@keyframes glowPulse {
+  0% { opacity: 0.5; transform: translateX(-50%) scale(1); }
+  100% { opacity: 1; transform: translateX(-50%) scale(1.3); }
+}
+
+/* ─── AUTH ─── */
+.layer {
+  position: relative; z-index: 1;
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px;
+}
+
+.auth-card {
+  background: rgba(15,12,8,0.72);
+  backdrop-filter: blur(24px);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  width: 100%; max-width: 440px;
+  padding: 52px 48px;
+  position: relative;
+  box-shadow: 0 40px 100px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.03) inset;
+  animation: slideUp .6s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ornamentos de esquina */
+.auth-card::before, .auth-card::after,
+.auth-card .corner-bl, .auth-card .corner-br {
+  content: ''; position: absolute; width: 16px; height: 16px;
+  border-color: var(--gold); border-style: solid; opacity: .6;
+}
+.auth-card::before { top: 12px; left: 12px; border-width: 1.5px 0 0 1.5px; }
+.auth-card::after  { top: 12px; right: 12px; border-width: 1.5px 1.5px 0 0; }
+.auth-card .corner-bl { bottom: 12px; left: 12px; border-width: 0 0 1.5px 1.5px; }
+.auth-card .corner-br { bottom: 12px; right: 12px; border-width: 0 1.5px 1.5px 0; }
+
+.brand {
+  text-align: center; margin-bottom: 40px;
+}
+.brand-mark {
+  font-size: 38px; line-height: 1;
+  display: block; margin-bottom: 14px;
+  filter: drop-shadow(0 0 16px rgba(184,134,42,.7));
+  animation: markGlow 3s ease-in-out infinite alternate;
+}
+@keyframes markGlow {
+  0% { filter: drop-shadow(0 0 8px rgba(184,134,42,.4)); }
+  100% { filter: drop-shadow(0 0 22px rgba(184,134,42,.95)); }
+}
+.brand-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.4rem; font-weight: 300;
+  color: var(--paper); letter-spacing: .08em;
+  line-height: 1;
+}
+.brand-tagline {
+  font-size: .7rem; color: rgba(249,243,232,.35);
+  letter-spacing: .3em; text-transform: uppercase;
+  margin-top: 8px;
+}
+.brand-rule {
+  width: 48px; height: 1px; margin: 16px auto 0;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+/* tabs */
+.tabs {
+  display: flex; gap: 0; margin-bottom: 28px;
+  border-bottom: 1px solid rgba(249,243,232,.1);
+}
+.tab-btn {
+  flex: 1; padding: 10px 0; background: none; border: none; cursor: pointer;
+  font-family: 'Outfit', sans-serif; font-size: .8rem; font-weight: 500;
+  color: rgba(249,243,232,.35); letter-spacing: .08em; text-transform: uppercase;
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+  transition: .25s;
+}
+.tab-btn.active { color: var(--gold-bright); border-bottom-color: var(--gold-bright); }
+
+/* form */
+.fgroup { margin-bottom: 18px; }
+label {
+  display: block; font-size: .7rem; font-weight: 500;
+  color: rgba(249,243,232,.45); letter-spacing: .15em;
+  text-transform: uppercase; margin-bottom: 8px;
+}
+input, select, textarea {
+  width: 100%; padding: 12px 16px;
+  background: rgba(249,243,232,.05);
+  border: 1px solid rgba(249,243,232,.12);
+  border-radius: 2px;
+  color: var(--paper); font-family: 'Outfit', sans-serif; font-size: .9rem;
+  outline: none; transition: .2s;
+}
+input::placeholder { color: rgba(249,243,232,.2); }
+input:focus, select:focus, textarea:focus {
+  border-color: var(--gold);
+  background: rgba(249,243,232,.08);
+  box-shadow: 0 0 0 3px rgba(184,134,42,.1);
+}
+select option { background: #1a1208; color: var(--paper); }
+textarea { resize: vertical; min-height: 90px; }
+
+.btn {
+  width: 100%; padding: 14px; border: none; border-radius: 2px; cursor: pointer;
+  font-family: 'Outfit', sans-serif; font-size: .85rem; font-weight: 500;
+  letter-spacing: .1em; text-transform: uppercase; transition: .2s;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--gold) 0%, var(--gold-bright) 100%);
+  color: #0f0c08;
+  box-shadow: 0 4px 20px rgba(184,134,42,.35);
+}
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 28px rgba(184,134,42,.5); }
+.btn-ghost {
+  background: transparent; border: 1px solid rgba(249,243,232,.15);
+  color: rgba(249,243,232,.6); margin-top: 8px;
+}
+.btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+.btn-danger { background: rgba(138,53,32,.8); color: #ffd6c8; border: 1px solid rgba(138,53,32,.4); }
+.btn-success { background: rgba(26,74,40,.8); color: #c8ffd6; border: 1px solid rgba(26,74,40,.4); }
+
+.msg {
+  font-size: .8rem; text-align: center; margin-top: 14px;
+  padding: 10px 14px; border-radius: 2px;
+}
+.msg.error { background: rgba(138,53,32,.15); color: #ffb0a0; border: 1px solid rgba(138,53,32,.3); }
+.msg.ok { background: rgba(26,74,40,.15); color: #a0ffb8; border: 1px solid rgba(26,74,40,.3); }
+
+.hint {
+  font-size: .72rem; color: rgba(249,243,232,.25);
+  text-align: center; margin-top: 18px; line-height: 1.8;
+}
+.hint strong { color: rgba(184,134,42,.7); font-weight: 400; }
+
+/* ─── DASHBOARD ─── */
+.dashboard {
+  display: none; flex-direction: column; min-height: 100vh;
+  position: relative; z-index: 1;
+  background: #f5ede0;
+}
+.dashboard.on { display: flex; }
+
+.topbar {
+  background: var(--ink);
+  height: 58px; padding: 0 32px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid rgba(184,134,42,.2);
+  box-shadow: 0 2px 24px rgba(0,0,0,.4);
+  flex-shrink: 0;
+}
+.topbar-left {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.3rem; font-weight: 300;
+  color: var(--gold-bright); letter-spacing: .05em;
+  display: flex; align-items: center; gap: 12px;
+}
+.topbar-left span { font-family: 'Outfit', sans-serif; font-size: .65rem; color: rgba(249,243,232,.3); letter-spacing: .2em; text-transform: uppercase; }
+.topbar-right {
+  display: flex; align-items: center; gap: 14px;
+  font-size: .82rem; color: rgba(249,243,232,.55);
+}
+.role-pill {
+  padding: 3px 12px; border-radius: 20px;
+  font-size: .68rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+}
+.role-admin { background: rgba(184,134,42,.15); color: var(--gold-pale); border: 1px solid rgba(184,134,42,.25); }
+.role-member { background: rgba(26,74,40,.2); color: #80d898; border: 1px solid rgba(26,74,40,.3); }
+.exit-btn {
+  padding: 6px 14px; background: none; border: 1px solid rgba(249,243,232,.12);
+  color: rgba(249,243,232,.4); border-radius: 2px; cursor: pointer;
+  font-family: 'Outfit', sans-serif; font-size: .75rem; letter-spacing: .06em;
+  transition: .2s;
+}
+.exit-btn:hover { border-color: rgba(184,134,42,.5); color: var(--gold); }
+
+/* contenido dash */
+.dash-body { flex: 1; padding: 36px 40px; max-width: 1080px; width: 100%; margin: 0 auto; }
+
+.section-head { margin-bottom: 28px; }
+.section-head h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.7rem; font-weight: 400; color: #1a1208; line-height: 1;
+}
+.section-head p { font-size: .83rem; color: #7a5a30; margin-top: 6px; }
+
+/* panel tabs */
+.panel-tabs {
+  display: flex; border-bottom: 2px solid rgba(122,74,16,.1);
+  margin-bottom: 28px;
+}
+.panel-tab {
+  padding: 10px 24px; background: none; border: none; cursor: pointer;
+  font-family: 'Outfit', sans-serif; font-size: .82rem; font-weight: 500;
+  color: rgba(122,74,16,.5); border-bottom: 2px solid transparent;
+  margin-bottom: -2px; transition: .2s; letter-spacing: .04em;
+}
+.panel-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+/* stats */
+.stats {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 14px; margin-bottom: 28px;
+}
+.stat {
+  background: #fff; border: 1px solid rgba(122,74,16,.1);
+  border-radius: 2px; padding: 20px 22px; text-align: center;
+  box-shadow: 0 2px 10px rgba(0,0,0,.04);
+}
+.stat-n {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.2rem; font-weight: 300; color: var(--gold); line-height: 1;
+}
+.stat-l { font-size: .7rem; color: rgba(122,74,16,.6); text-transform: uppercase; letter-spacing: .12em; margin-top: 6px; }
+
+/* form card */
+.form-card {
+  background: #fff; border: 1px solid rgba(122,74,16,.1);
+  border-radius: 2px; padding: 28px 30px;
+  box-shadow: 0 2px 12px rgba(0,0,0,.05); margin-bottom: 28px;
+}
+/* override colors for light bg */
+.form-card label { color: rgba(30,18,8,.5); }
+.form-card input, .form-card select, .form-card textarea {
+  background: #fafaf8; border-color: rgba(30,18,8,.12); color: #1a1208;
+}
+.form-card input::placeholder { color: rgba(30,18,8,.25); }
+.form-card input:focus, .form-card select:focus, .form-card textarea:focus {
+  border-color: var(--gold); background: #fff;
+  box-shadow: 0 0 0 3px rgba(184,134,42,.08);
+}
+.form-card select option { background: #fff; color: #1a1208; }
+.form-card .btn-primary { color: #fff; }
+.form-card .msg.error { background: rgba(138,53,32,.08); color: #8a3520; border-color: rgba(138,53,32,.2); }
+.form-card .msg.ok { background: rgba(26,74,40,.08); color: #1a4a28; border-color: rgba(26,74,40,.2); }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+/* search */
+.search-row { display: flex; gap: 10px; margin-bottom: 22px; }
+.search-input {
+  flex: 1; padding: 10px 16px; background: #fff;
+  border: 1px solid rgba(122,74,16,.15); border-radius: 2px;
+  font-family: 'Outfit', sans-serif; font-size: .88rem; color: #1a1208; outline: none;
+  transition: .2s;
+}
+.search-input:focus { border-color: var(--gold); }
+.search-input::placeholder { color: rgba(30,18,8,.3); }
+
+/* libros grid */
+.books-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
+
+.book-card {
+  background: #fff; border: 1px solid rgba(122,74,16,.1);
+  border-radius: 2px; overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0,0,0,.05);
+  transition: .25s; cursor: pointer; position: relative;
+}
+.book-card:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(0,0,0,.1); }
+
+.book-spine {
+  height: 5px;
+  background: linear-gradient(90deg, var(--gold), var(--gold-pale));
+}
+.book-body { padding: 17px; }
+.book-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.05rem; font-weight: 600; color: #1a1208;
+  margin-bottom: 4px; line-height: 1.3;
+}
+.book-by { font-size: .78rem; color: rgba(122,74,16,.7); margin-bottom: 10px; }
+.book-tag {
+  display: inline-block; padding: 2px 10px; border-radius: 20px;
+  font-size: .68rem; letter-spacing: .04em;
+  background: rgba(184,134,42,.1); color: rgba(122,74,16,.9);
+  border: 1px solid rgba(184,134,42,.2); margin-bottom: 10px;
+}
+.book-excerpt {
+  font-size: .82rem; color: #4a3a28; line-height: 1.6;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.book-actions { display: flex; gap: 8px; margin-top: 12px; }
+.bk-btn {
+  flex: 1; padding: 7px; border: none; border-radius: 2px; cursor: pointer;
+  font-size: .75rem; font-family: 'Outfit', sans-serif; font-weight: 500;
+  letter-spacing: .04em; transition: .15s;
+}
+.bk-read { background: rgba(26,74,40,.08); color: var(--forest); border: 1px solid rgba(26,74,40,.18); }
+.bk-del  { background: rgba(138,53,32,.07); color: var(--rust); border: 1px solid rgba(138,53,32,.15); }
+.bk-btn:hover { opacity: .75; }
+
+/* empty */
+.empty { text-align: center; padding: 60px 24px; color: rgba(122,74,16,.5); }
+.empty .ico { font-size: 2.8rem; display: block; margin-bottom: 14px; }
+.empty p { font-size: .85rem; font-style: italic; }
+
+/* ─── CHAT IA ─── */
+.ai-panel {
+  background: #fff; border: 1px solid rgba(122,74,16,.1);
+  border-radius: 2px; padding: 24px 26px;
+  box-shadow: 0 2px 12px rgba(0,0,0,.05);
+}
+.ai-panel h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.35rem; font-weight: 400; color: #1a1208; margin-bottom: 4px;
+}
+.ai-panel .sub { font-size: .8rem; color: rgba(122,74,16,.6); margin-bottom: 16px; }
+
+.chat-box {
+  height: 260px; overflow-y: auto;
+  background: #faf5ec; border: 1px solid rgba(122,74,16,.12);
+  border-radius: 2px; padding: 14px; margin-bottom: 14px;
+}
+.chat-msg { margin-bottom: 14px; }
+.chat-msg .who {
+  font-size: .68rem; font-weight: 600; text-transform: uppercase;
+  letter-spacing: .12em; margin-bottom: 4px;
+}
+.chat-msg.user .who { color: rgba(122,74,16,.6); }
+.chat-msg.ai .who { color: var(--gold); }
+.chat-msg .text {
+  display: inline-block; padding: 8px 12px; border-radius: 2px;
+  max-width: 88%; font-size: .85rem; line-height: 1.65; color: #2a1e0e;
+}
+.chat-msg.user .text { background: #fff; border: 1px solid rgba(122,74,16,.12); }
+.chat-msg.ai .text { background: rgba(184,134,42,.07); border: 1px solid rgba(184,134,42,.15); }
+
+.chat-row { display: flex; gap: 10px; }
+.chat-input {
+  flex: 1; padding: 11px 15px; background: #fafaf8;
+  border: 1px solid rgba(122,74,16,.18); border-radius: 2px;
+  font-family: 'Outfit', sans-serif; font-size: .88rem; color: #1a1208; outline: none;
+  transition: .2s;
+}
+.chat-input:focus { border-color: var(--gold); }
+.chat-input::placeholder { color: rgba(30,18,8,.3); }
+.chat-send {
+  padding: 11px 22px; background: var(--gold); color: #fff;
+  border: none; border-radius: 2px; cursor: pointer;
+  font-family: 'Outfit', sans-serif; font-size: .82rem; font-weight: 500;
+  letter-spacing: .06em; transition: .2s;
+}
+.chat-send:hover { background: var(--gold-bright); }
+.chat-send:disabled { opacity: .45; cursor: not-allowed; }
+
+/* ─── LECTOR ─── */
+.reader-overlay {
+  position: fixed; inset: 0; z-index: 200;
+  display: none; flex-direction: column;
+  background: #121008;
+}
+.reader-overlay.open { display: flex; }
+
+.reader-bar {
+  height: 54px; background: #0a0806;
+  border-bottom: 1px solid rgba(184,134,42,.18);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 28px; flex-shrink: 0;
+  box-shadow: 0 2px 20px rgba(0,0,0,.5);
+}
+.reader-bar-left { display: flex; align-items: center; gap: 18px; }
+.back-btn {
+  padding: 7px 16px; background: none;
+  border: 1px solid rgba(184,134,42,.3); color: var(--gold);
+  border-radius: 2px; cursor: pointer;
+  font-family: 'Outfit', sans-serif; font-size: .78rem; transition: .2s;
+}
+.back-btn:hover { background: rgba(184,134,42,.12); }
+.reader-info { }
+.reader-info .rtitle {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: .95rem; color: rgba(249,243,232,.75);
+}
+.reader-info .rauthor { font-size: .72rem; color: rgba(184,134,42,.65); }
+.font-controls { display: flex; align-items: center; gap: 6px; }
+.font-ctrl {
+  width: 30px; height: 30px; background: none;
+  border: 1px solid rgba(184,134,42,.2); color: rgba(212,160,64,.8);
+  border-radius: 2px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  font-family: 'Cormorant Garamond', serif; transition: .2s;
+}
+.font-ctrl:hover { background: rgba(184,134,42,.15); }
+
+.reader-scroll {
+  flex: 1; overflow-y: auto;
+  background: linear-gradient(180deg, #1a1208 0%, #110c06 100%);
+  padding: 56px 20px;
+}
+.reader-page {
+  max-width: 700px; margin: 0 auto;
+  background: #fdf8f0;
+  border-radius: 1px;
+  box-shadow: -10px 0 30px rgba(0,0,0,.6), 10px 0 30px rgba(0,0,0,.6), 0 0 80px rgba(0,0,0,.8);
+  position: relative; min-height: 80vh;
+}
+.reader-page::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 8px;
+  background: linear-gradient(180deg, var(--gold) 0%, #5a2a08 50%, var(--gold) 100%);
+  border-radius: 1px 0 0 1px;
+}
+.reader-pg-head {
+  padding: 52px 60px 30px 76px;
+  border-bottom: 1px solid rgba(184,134,42,.12);
+  background: linear-gradient(180deg, #fffdf5 0%, #fdf8f0 100%);
+  border-radius: 1px 1px 0 0;
+}
+.reader-pg-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.4rem; font-weight: 300; color: #1a1208;
+  line-height: 1.2; margin-bottom: 10px;
+}
+.reader-pg-meta {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic; font-size: 1.05rem;
+  color: rgba(122,74,16,.75); margin-bottom: 16px;
+}
+.reader-pg-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+.reader-pg-tag {
+  padding: 3px 12px; border-radius: 20px; font-size: .7rem;
+  background: rgba(184,134,42,.1); color: rgba(122,74,16,.9);
+  border: 1px solid rgba(184,134,42,.22); letter-spacing: .04em;
+}
+.reader-pg-text {
+  padding: 42px 60px 80px 76px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.05rem; line-height: 2.05; color: #2a1e0e;
+  white-space: pre-wrap; word-break: break-word;
+}
+.reader-pg-text.sz-sm { font-size: .88rem; }
+.reader-pg-text.sz-lg { font-size: 1.22rem; }
+.reader-pg-text.sz-xl { font-size: 1.38rem; }
+
+@media(max-width: 600px) {
+  .reader-pg-head { padding: 32px 22px 24px 38px; }
+  .reader-pg-text { padding: 28px 22px 60px 38px; font-size: .95rem; }
+  .reader-pg-title { font-size: 1.65rem; }
+  .reader-bar { padding: 0 14px; }
+}
+
+/* misc */
+.hidden { display: none !important; }
+
+@media(max-width: 600px) {
+  .auth-card { padding: 36px 26px; }
+  .dash-body { padding: 20px 16px; }
+  .form-row { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: 1fr 1fr; }
+  .topbar { padding: 0 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- escena de fondo -->
+<div class="scene" id="bgScene">
+  <div class="flame-wrap" id="flamePit"></div>
+</div>
+
+<!-- ══════════ PANTALLA DE ACCESO ══════════ -->
+<div class="layer" id="authScreen">
+  <div class="auth-card">
+    <div class="corner-bl"></div>
+    <div class="corner-br"></div>
+
+    <div class="brand">
+      <span class="brand-mark">🕯</span>
+      <div class="brand-name">Lumina</div>
+      <div class="brand-tagline">Biblioteca Virtual</div>
+      <div class="brand-rule"></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('login')">Entrar</button>
+      <button class="tab-btn" onclick="switchTab('register')">Registrarse</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="tabLogin">
+      <div class="fgroup">
+        <label>Correo electrónico</label>
+        <input type="email" id="loginEmail" placeholder="tu@correo.com">
+      </div>
+      <div class="fgroup">
+        <label>Contraseña</label>
+        <input type="password" id="loginPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <button class="btn btn-primary" onclick="doLogin()">Acceder</button>
+      <div id="loginMsg"></div>
+      <p class="hint"><strong>Demo:</strong> admin@lumina.com · admin123<br>o regístrate para explorar el catálogo</p>
+    </div>
+
+    <!-- REGISTRO -->
+    <div id="tabRegister" class="hidden">
+      <div class="fgroup">
+        <label>Nombre completo</label>
+        <input type="text" id="regName" placeholder="Tu nombre">
+      </div>
+      <div class="fgroup">
+        <label>Correo electrónico</label>
+        <input type="email" id="regEmail" placeholder="tu@correo.com">
+      </div>
+      <div class="fgroup">
+        <label>Contraseña</label>
+        <input type="password" id="regPass" placeholder="Mínimo 6 caracteres">
+      </div>
+      <div class="fgroup">
+        <label>Tipo de cuenta</label>
+        <select id="regRole">
+          <option value="member">Lector / Miembro</option>
+          <option value="admin">Administrador</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" onclick="doRegister()">Crear cuenta</button>
+      <div id="registerMsg"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ DASHBOARD ══════════ -->
+<div class="dashboard" id="dashboard">
+  <!-- barra superior -->
+  <div class="topbar">
+    <div class="topbar-left">
+      🕯 Lumina <span>Biblioteca Virtual</span>
+    </div>
+    <div class="topbar-right">
+      <span id="topName"></span>
+      <span class="role-pill" id="topBadge"></span>
+      <button class="exit-btn" onclick="doLogout()">Salir</button>
+    </div>
+  </div>
+
+  <!-- contenido -->
+  <div class="dash-body">
+
+    <!-- ── PANEL ADMIN ── -->
+    <div id="adminPanel" class="hidden">
+      <div class="section-head">
+        <h2>Panel de Administración</h2>
+        <p>Gestiona el catálogo y los recursos de la biblioteca</p>
+      </div>
+
+      <div class="panel-tabs">
+        <button class="panel-tab active" onclick="switchPanel('addBook')">Agregar libro</button>
+        <button class="panel-tab" onclick="switchPanel('manageBooks')">Gestionar catálogo</button>
+        <button class="panel-tab" onclick="switchPanel('aiAdmin')">Asistente IA</button>
+      </div>
+
+      <!-- agregar libro -->
+      <div id="addBook">
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-n" id="statTotal">0</div>
+            <div class="stat-l">Libros en catálogo</div>
+          </div>
+          <div class="stat">
+            <div class="stat-n" id="statMembers">0</div>
+            <div class="stat-l">Miembros activos</div>
+          </div>
+          <div class="stat">
+            <div class="stat-n" id="statCats">0</div>
+            <div class="stat-l">Categorías</div>
+          </div>
+        </div>
+        <div class="form-card">
+          <div class="form-row">
+            <div class="fgroup">
+              <label>Título</label>
+              <input type="text" id="bookTitle" placeholder="Título del libro">
+            </div>
+            <div class="fgroup">
+              <label>Autor</label>
+              <input type="text" id="bookAuthor" placeholder="Nombre del autor">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="fgroup">
+              <label>Categoría</label>
+              <select id="bookCat">
+                <option>Literatura</option><option>Historia</option><option>Ciencia</option>
+                <option>Filosofía</option><option>Tecnología</option><option>Arte</option>
+                <option>Psicología</option><option>Biografía</option><option>Economía</option>
+                <option>Infantil</option><option>Otro</option>
+              </select>
+            </div>
+            <div class="fgroup">
+              <label>Año de publicación</label>
+              <input type="number" id="bookYear" placeholder="p.e. 1984">
+            </div>
+          </div>
+          <div class="fgroup">
+            <label>Descripción breve</label>
+            <textarea id="bookDesc" placeholder="Un párrafo que despierte curiosidad..."></textarea>
+          </div>
+          <div class="fgroup">
+            <label>Contenido del libro (texto completo o extracto)</label>
+            <textarea id="bookContent" style="min-height:130px" placeholder="El texto que los lectores podrán leer dentro de la biblioteca..."></textarea>
+          </div>
+          <button class="btn btn-primary" onclick="addBook()">Agregar al catálogo</button>
+          <div id="addBookMsg"></div>
+        </div>
+        <button class="btn btn-ghost" style="max-width:260px" onclick="resetBooks()">Restaurar libros por defecto</button>
+      </div>
+
+      <!-- gestionar -->
+      <div id="manageBooks" class="hidden">
+        <div class="search-row">
+          <input class="search-input" id="adminSearch" placeholder="Buscar por título o autor..." oninput="renderAdminBooks()">
+        </div>
+        <div class="books-grid" id="adminBooksGrid"></div>
+      </div>
+
+      <!-- IA admin -->
+      <div id="aiAdmin" class="hidden">
+        <div class="ai-panel">
+          <h3>Asistente de Biblioteca</h3>
+          <p class="sub">Gestión de catálogo, sugerencias de adquisición y análisis de colección.</p>
+          <div class="chat-box" id="chatAdminBox"></div>
+          <div class="chat-row">
+            <input class="chat-input" id="chatAdminInput" placeholder="¿Qué libros de filosofía deberíamos tener?" onkeydown="if(event.key==='Enter')sendChat('admin')">
+            <button class="chat-send" id="chatAdminBtn" onclick="sendChat('admin')">Enviar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PANEL MIEMBRO ── -->
+    <div id="memberPanel" class="hidden">
+      <div class="section-head">
+        <h2>Catálogo Lumina</h2>
+        <p>Explora, descubre y lee — todo en un lugar</p>
+      </div>
+
+      <div class="panel-tabs">
+        <button class="panel-tab active" onclick="switchMemberPanel('catalog')">Catálogo</button>
+        <button class="panel-tab" onclick="switchMemberPanel('aiMember')">Recomendador IA</button>
+      </div>
+
+      <!-- catálogo -->
+      <div id="catalog">
+        <div class="search-row">
+          <input class="search-input" id="memberSearch" placeholder="Buscar libros, autores..." oninput="renderMemberBooks()" style="flex:2">
+          <select id="catFilter" onchange="renderMemberBooks()" style="background:#fff;border:1px solid rgba(122,74,16,.15);border-radius:2px;padding:10px 14px;font-family:'Outfit',sans-serif;font-size:.85rem;color:#1a1208;outline:none;">
+            <option value="">Todas las categorías</option>
+            <option>Literatura</option><option>Historia</option><option>Ciencia</option>
+            <option>Filosofía</option><option>Tecnología</option><option>Arte</option>
+            <option>Psicología</option><option>Biografía</option><option>Economía</option>
+            <option>Infantil</option><option>Otro</option>
+          </select>
+        </div>
+        <div class="books-grid" id="memberBooksGrid"></div>
+      </div>
+
+      <!-- IA miembro -->
+      <div id="aiMember" class="hidden">
+        <div class="ai-panel">
+          <h3>Recomendador de Libros</h3>
+          <p class="sub">Dime qué te gusta leer y te sugiero títulos del catálogo o nuevas lecturas.</p>
+          <div class="chat-box" id="chatMemberBox"></div>
+          <div class="chat-row">
+            <input class="chat-input" id="chatMemberInput" placeholder="Me gustan las novelas históricas, ¿qué me recomiendas?" onkeydown="if(event.key==='Enter')sendChat('member')">
+            <button class="chat-send" id="chatMemberBtn" onclick="sendChat('member')">Enviar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════ LECTOR ══════════ -->
+<div class="reader-overlay" id="readerOverlay">
+  <div class="reader-bar">
+    <div class="reader-bar-left">
+      <button class="back-btn" onclick="closeReader()">← Volver</button>
+      <div class="reader-info">
+        <div class="rtitle" id="rBarTitle">—</div>
+        <div class="rauthor" id="rBarAuthor">—</div>
+      </div>
+    </div>
+    <div class="font-controls">
+      <span style="font-size:.68rem;color:rgba(249,243,232,.3);margin-right:4px;letter-spacing:.1em;">TEXTO</span>
+      <button class="font-ctrl" style="font-size:.8rem" onclick="setSize('sm')">A</button>
+      <button class="font-ctrl" style="font-size:1rem" onclick="setSize('md')">A</button>
+      <button class="font-ctrl" style="font-size:1.15rem" onclick="setSize('lg')">A</button>
+      <button class="font-ctrl" style="font-size:1.3rem" onclick="setSize('xl')">A</button>
+    </div>
+  </div>
+  <div class="reader-scroll" id="readerScroll">
+    <div class="reader-page">
+      <div class="reader-pg-head">
+        <div class="reader-pg-title" id="rTitle">—</div>
+        <div class="reader-pg-meta" id="rMeta">—</div>
+        <div class="reader-pg-tags" id="rTags"></div>
+      </div>
+      <div class="reader-pg-text" id="rContent"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════
+//  ESTADO
+// ══════════════════════════════
+let users = JSON.parse(localStorage.getItem('lb_users') || '[]');
+let books = JSON.parse(localStorage.getItem('lb_books') || '[]');
+let currentUser = JSON.parse(localStorage.getItem('lb_session') || 'null');
+
+if (!users.find(u => u.email === 'admin@lumina.com')) {
+  users.push({ id:'admin', name:'Administrador', email:'admin@lumina.com', pass:'admin123', role:'admin' });
+  saveUsers();
+}
+
+const DEFAULT_BOOKS = [
+  {id:'b1',title:'Cien Años de Soledad',author:'Gabriel García Márquez',cat:'Literatura',year:1967,
+   desc:'La monumental saga de la familia Buendía a lo largo de siete generaciones en el mítico pueblo de Macondo. Una obra cumbre del realismo mágico latinoamericano, Premio Nobel 1982.',
+   content:`CIEN AÑOS DE SOLEDAD\nGabriel García Márquez — 1967\n\n━━━━━━━━━━━━━━━━━━━━━━━━━\n\nSOBRE EL LIBRO\nPublicada en 1967 por la editorial Sudamericana, esta novela es considerada una de las obras más importantes de la literatura hispanoamericana y universal. García Márquez tardó 18 meses en escribirla, durante los cuales su familia vivió endeudada. Cuando terminó el manuscrito, solo tenía dinero para enviar la mitad a la editorial; su esposa Mercedes empeñó la lavadora y el secador para pagar el resto del envío postal.\n\nARGUMENTO\nLa historia sigue a la familia Buendía desde la fundación de Macondo por José Arcadio Buendía hasta su destrucción final. A lo largo de seis o siete generaciones, los Buendía repiten nombres, vicios y virtudes de manera cíclica, atrapados en una maldición que solo el último de la estirpe descifra en los pergaminos del gitano Melquíades.\n\nPERSONAJES\n• José Arcadio Buendía — Fundador de Macondo, genio soñador que enloquece buscando el conocimiento.\n• Úrsula Iguarán — Matriarca de la familia, símbolo de fortaleza y continuidad, vive más de 100 años.\n• Coronel Aureliano Buendía — Inicia 32 guerras civiles, todas perdidas. Fabrica pescaditos de oro.\n• Remedios la Bella — Considerada la mujer más bella del mundo, asciende al cielo en vida.\n• Mauricio Babilonia — Rodeado siempre de mariposas amarillas.\n\nFRASES CÉLEBRES\n"Muchos años después, frente al pelotón de fusilamiento, el coronel Aureliano Buendía había de recordar aquella tarde remota en que su padre lo llevó a conocer el hielo."\n\n"El secreto de una buena vejez no es otra cosa que un pacto honrado con la soledad."\n\nLEGADO\nVendió más de 50 millones de ejemplares y fue traducida a 46 idiomas. Influyó en escritores como Isabel Allende, Salman Rushdie y Toni Morrison.`},
+
+  {id:'b2',title:'El Principito',author:'Antoine de Saint-Exupéry',cat:'Literatura',year:1943,
+   desc:'Un aviador que cae en el desierto del Sahara conoce a un pequeño príncipe venido de un asteroide lejano. Una fábula filosófica sobre la amistad, el amor, la pérdida de la inocencia.',
+   content:`EL PRINCIPITO\nAntoine de Saint-Exupéry — 1943\n\n━━━━━━━━━━━━━━━━━━━━━━━━━\n\nSOBRE EL LIBRO\nPublicado en 1943 en Nueva York, El Principito es el libro más leído y más traducido en lengua francesa. Ha sido traducido a más de 300 idiomas y dialectos. Saint-Exupéry lo escribió exiliado en Nueva York durante la Segunda Guerra Mundial, desapareció en misión de reconocimiento en 1944.\n\nEL ZORRO Y EL SECRETO\nLa parte más famosa: el principito encuentra a un zorro que le pide ser "domesticado". El zorro explica que domesticar significa crear lazos, hacer que alguien sea único para ti.\n\n"No se ve bien sino con el corazón. Lo esencial es invisible a los ojos."\n\nLA ROSA\nRepresenta el amor difícil: orgullosa, exigente, a veces mentirosa, pero amada profundamente.\n\n"Es el tiempo que has perdido en tu rosa lo que hace que tu rosa sea tan importante."\n\nFRASES INMORTALES\n"Los mayores nunca comprenden nada por sí solos."\n\n"Eres responsable para siempre de lo que has domesticado."\n\nLEGADO\nEl libro más vendido de la literatura francesa. Su frase "Lo esencial es invisible a los ojos" es una de las más citadas de la literatura universal.`},
+
+  {id:'b3',title:'Don Quijote de la Mancha',author:'Miguel de Cervantes',cat:'Literatura',year:1605,
+   desc:'La primera novela moderna de la literatura occidental. Un hidalgo que enloquece leyendo libros de caballería y decide convertirse en caballero andante junto a su fiel escudero Sancho Panza.',
+   content:`DON QUIJOTE DE LA MANCHA\nMiguel de Cervantes Saavedra — 1605 / 1615\n\n━━━━━━━━━━━━━━━━━━━━━━━━━\n\nSOBRE EL LIBRO\nConsiderada la primera novela moderna del mundo y la obra más importante en lengua española. Traducida a más de 140 idiomas. Cervantes la escribió originalmente como parodia de los libros de caballería.\n\nLOS MOLINOS DE VIENTO\nDon Quijote ve en el campo unos treinta molinos de viento y los confunde con gigantes de enormes brazos. A pesar de que Sancho le dice que son molinos, Don Quijote los acomete con su lanza. El viento mueve las aspas y lo lanzan por los aires.\n\nFRASES CÉLEBRES\n"Ladran, luego cabalgamos."\n\n"La libertad, Sancho, es uno de los más preciosos dones que a los hombres dieron los cielos."\n\n"Yo sé quién soy y sé que puedo ser no solo los que he dicho, sino todos los Doce Pares de Francia."\n\nLEGADO\nEl Quijote es el libro más editado de la historia después de la Biblia. Inventó recursos narrativos modernos: el narrador poco fiable, la metaficción, los personajes que leen sobre sí mismos.`},
+
+  {id:'b4',title:'Sapiens: De animales a dioses',author:'Yuval Noah Harari',cat:'Historia',year:2011,
+   desc:'Una historia de la humanidad que examina cómo el Homo sapiens llegó a dominar la Tierra. Desde la Revolución Cognitiva hasta la era tecnológica, Harari explora qué nos hizo humanos.',
+   content:`SAPIENS: DE ANIMALES A DIOSES\nYuval Noah Harari — 2011\n\n━━━━━━━━━━━━━━━━━━━━━━━━━\n\nTESIS CENTRAL\nLos humanos dominamos la Tierra no porque seamos los más fuertes o inteligentes, sino porque somos la única especie capaz de cooperar en grandes números gracias a ficciones compartidas: los mitos, las religiones, las naciones, el dinero y las leyes.\n\nLAS CUATRO GRANDES REVOLUCIONES\n\n1. LA REVOLUCIÓN COGNITIVA (hace 70.000 años)\nDesarrollamos la capacidad de hablar sobre cosas que no existen. Podemos creer en dioses, naciones, derechos humanos y empresas.\n\n2. LA REVOLUCIÓN AGRÍCOLA (hace 10.000 años)\nHarari la llama "el mayor fraude de la historia": los humanos no domesticaron el trigo, el trigo domesticó a los humanos.\n\n3. LA UNIFICACIÓN (hace 5.000 años)\nEl dinero, los imperios y las religiones universales unificaron progresivamente a la humanidad.\n\n4. LA REVOLUCIÓN CIENTÍFICA (hace 500 años)\nEuropa conquistó el mundo porque fue la primera civilización en admitir su propia ignorancia.\n\nFRASES MEMORABLES\n"Los sapiens gobiernan el mundo porque somos la única especie capaz de cooperar de manera flexible en grandes números."\n\n"El dinero es la cosa más universal y más eficiente de la confianza que jamás se ha inventado."`},
+
+  {id:'b5',title:'El Arte de la Guerra',author:'Sun Tzu',cat:'Filosofía',year:-500,
+   desc:'El tratado militar más antiguo del mundo, escrito hace 2.500 años. Sus 13 capítulos sobre estrategia, táctica y liderazgo siguen siendo estudiados en academias militares y escuelas de negocios.',
+   content:`EL ARTE DE LA GUERRA\nSun Tzu — Siglo V a.C.\n\n━━━━━━━━━━━━━━━━━━━━━━━━━\n\nEL CAPÍTULO MÁS FAMOSO\n"La excelencia suprema consiste en someter al ejército enemigo sin luchar."\n\nEl mejor general es el que gana sin combate: mediante diplomacia, espionaje, maniobras que desmoralizan al enemigo antes del primer golpe.\n\n"Conócete a ti mismo y conoce a tu enemigo: en cien batallas, no estarás en peligro. Si te conoces a ti mismo pero no al enemigo, para cada victoria sufrirás una derrota."\n\nFRASES ETERNAS\n"Aparenta ser débil cuando eres fuerte, y fuerte cuando eres débil."\n\n"La velocidad es la esencia de la guerra."\n\n"Las oportunidades se multiplican cuando se aprovechan."\n\n"Todo el arte de la guerra se basa en el engaño."\n\nAPLICACIONES MODERNAS\n• Negocios: la estrategia corporativa, el análisis competitivo.\n• Deporte: conocer las debilidades del rival antes del partido.\n• Vida personal: gestión del tiempo y la energía, cómo elegir las batallas que vale la pena pelear.`},
+
+  {id:'b6',title:'Breve Historia del Tiempo',author:'Stephen Hawking',cat:'Ciencia',year:1988,
+   desc:'El libro de divulgación científica más vendido de la historia. Hawking explica el origen del universo, los agujeros negros y la naturaleza del tiempo sin ecuaciones, para el público general.',
+   content:`BREVE HISTORIA DEL TIEMPO\nStephen Hawking — 1988\n\n━━━━━━━━━━━━━━━━━━━━━━━━━\n\nSOBRE EL LIBRO\nPermaneció en la lista de bestsellers del Sunday Times durante 237 semanas consecutivas. Ha vendido más de 25 millones de copias. Su editor advirtió que cada ecuación reduciría las ventas a la mitad; Hawking incluyó solo una: E=mc².\n\nEL ESPACIO Y EL TIEMPO\nEinstein revolucionó nuestra idea del tiempo: un reloj en movimiento corre más despacio que uno en reposo. La gravedad no es una fuerza sino una curvatura del espacio-tiempo.\n\nEL UNIVERSO EN EXPANSIÓN\nEn 1929, Edwin Hubble descubrió que las galaxias se alejaban de nosotros. Toda la materia y energía del universo estuvo concentrada en un punto: la singularidad del Big Bang, hace unos 13.800 millones de años.\n\nLA TORTUGA\nUna señora anciana dijo después de una conferencia que el mundo descansaba sobre el lomo de una tortuga gigante. El científico preguntó: "¿Y sobre qué descansa la tortuga?" Ella respondió: "Es tortugas hasta abajo." Hawking usa esto para ilustrar la dificultad de preguntar qué había antes del Big Bang.`},
+
+  {id:'b7',title:'Harry Potter y la Piedra Filosofal',author:'J.K. Rowling',cat:'Literatura',year:1997,
+   desc:'El inicio de la saga más leída del siglo XX: un niño huérfano descubre en su undécimo cumpleaños que es un mago y entra al mundo mágico de Hogwarts.',
+   content:`HARRY POTTER Y LA PIEDRA FILOSOFAL\nJ.K. Rowling — 1997\n\n━━━━━━━━━━━━━━━━━━━━━━━━━\n\nHOGWARTS: LAS CUATRO CASAS\n• Gryffindor (valentía) — Donde va Harry, Ron Weasley y Hermione Granger.\n• Slytherin (ambición) — La casa de Draco Malfoy y, en el pasado, de Voldemort.\n• Hufflepuff (lealtad) — La más justa.\n• Ravenclaw (inteligencia) — La casa de los eruditos.\n\nLA PIEDRA FILOSOFAL\nCreada por el alquimista Nicolás Flamel, tiene dos poderes: convertir cualquier metal en oro y producir el Elixir de la Vida, que otorga la inmortalidad.\n\nEL ESPEJO DE OESED\n"Deseo" al revés. Solo quien quiera encontrar la piedra pero no usarla para sí mismo puede obtenerla.\n\nFRASES MEMORABLES\n"La verdad es una cosa hermosa y terrible, y debe ser tratada con gran cuidado."\n\n"No hay bien y mal. Solo hay poder, y quienes son demasiado débiles para buscarlo." (Quirrell/Voldemort)`},
+
+  {id:'b8',title:'El Alquimista',author:'Paulo Coelho',cat:'Literatura',year:1988,
+   desc:'Un pastor español llamado Santiago viaja desde Andalucía hasta las pirámides de Egipto en busca de un tesoro, aprendiendo en el camino los secretos del universo y el lenguaje del mundo.',
+   content:`EL ALQUIMISTA\nPaulo Coelho — 1988\n\n━━━━━━━━━━━━━━━━━━━━━━━━━\n\nLA LEYENDA PERSONAL\nEl concepto central: cada persona tiene una misión única en la vida. El universo conspira a favor de quien persigue su Leyenda Personal.\n\n"Cuando quieres algo, todo el universo conspira para que realices tu deseo."\n\nEL GRAN GIRO FINAL\nDespués de cruzar el desierto y casi morir, Santiago llega a las pirámides... y no encuentra nada. Unos ladrones lo golpean y roban. Uno menciona burlándose que él también tuvo un sueño sobre un tesoro —bajo un árbol en una iglesia en ruinas de España. Santiago regresa, va a esa iglesia... y encuentra el tesoro ahí.\n\nEl tesoro siempre estuvo en su punto de partida. El viaje era necesario no para encontrarlo, sino para aprender a merecerlo.\n\nFRASES MEMORABLES\n"Solo una cosa hace que un sueño sea imposible: el miedo al fracaso."\n\n"Nadie puede huir de su propio corazón. Por eso es mejor escuchar lo que este tiene para decir."`},
+
+  {id:'b9',title:'Introducción a Python',author:'Lumina Editorial',cat:'Tecnología',year:2024,
+   desc:'Guía completa para aprender programación desde cero usando Python. Variables, estructuras de control, funciones, listas, diccionarios y proyectos prácticos. Ideal para principiantes.',
+   content:`INTRODUCCIÓN A LA PROGRAMACIÓN CON PYTHON\nLumina Editorial — 2024\n\n━━━━━━━━━━━━━━━━━━━━━━━━━\n\nTU PRIMER PROGRAMA\n    print("¡Hola, mundo!")\n\nVARIABLES\n    nombre = "María"\n    edad = 25\n    altura = 1.65\n    es_estudiante = True\n\nCONDICIONALES\n    if edad >= 18:\n        print("Mayor de edad")\n    elif edad >= 13:\n        print("Adolescente")\n    else:\n        print("Niño")\n\nBUCLES\n    for i in range(10):\n        print(i)\n\nFUNCIONES\n    def saludar(nombre):\n        return "¡Hola, " + nombre + "!"\n\nCONSEJOS\n• Practica todos los días, aunque sea 15 minutos.\n• Lee el mensaje de error — Python te dice exactamente qué está mal.\n• El mejor proyecto es el que resuelve un problema real tuyo.`},
+
+  {id:'b10',title:'La Odisea',author:'Homero',cat:'Literatura',year:-800,
+   desc:'El épico poema griego que narra el viaje de Odiseo de regreso a Ítaca tras la caída de Troya. Diez años de aventuras, monstruos y dioses que dieron forma a toda la literatura occidental.',
+   content:`LA ODISEA\nHomero — Siglo VIII a.C.\n\n━━━━━━━━━━━━━━━━━━━━━━━━━\n\nLOS CÍCLOPES\nOdiseo y su tripulación quedan atrapados en la cueva de Polifemo, hijo de Poseidón, quien empieza a comerse a los hombres de dos en dos. Odiseo lo emborracha con vino y lo ciega clavándole en el ojo una estaca enrojecida al fuego. Para escapar, los hombres se esconden bajo el vientre de las ovejas.\n\nWhen Polifemo pregunta quién lo cegó, Odiseo le dijo que su nombre era "Nadie" —así ningún Cíclope acude en su ayuda.\n\nLAS SIRENAS\nOrders tapar los oídos de sus hombres con cera, y él se hace atar al mástil para escucharlas sin poder lanzarse. Es el único mortal que escucha el canto de las Sirenas y vive.\n\nPENÉLOPE\nEspera 20 años y resiste a cientos de pretendientes con una estratagema: teje un sudario durante el día y lo desteje por las noches.\n\nLEGADO\nLa Odisea inventó el género de la novela de aventuras. La palabra "odisea" en todos los idiomas modernos significa un viaje largo y lleno de aventuras, en honor a este poema.`}
+];
+
+if (books.length === 0) { books = DEFAULT_BOOKS; saveBooks(); }
+else {
+  let added = false;
+  DEFAULT_BOOKS.forEach(db => { if (!books.find(b => b.id === db.id)) { books.push(db); added = true; } });
+  if (added) saveBooks();
+}
+
+function saveUsers() { localStorage.setItem('lb_users', JSON.stringify(users)); }
+function saveBooks() { localStorage.setItem('lb_books', JSON.stringify(books)); }
+
+// ══════════════════════════════
+//  VELAS
+// ══════════════════════════════
+const pit = document.getElementById('flamePit');
+for (let i = 0; i < 7; i++) {
+  const h = 35 + Math.random() * 70;
+  const left = 4 + i * 14;
+  const delay = Math.random() * 2;
+  const dur = 1.4 + Math.random() * 1.4;
+  pit.innerHTML += `
+    <div class="candle" style="left:${left}%;animation-delay:${delay}s;animation-duration:${dur}s">
+      <div class="candle-glow"></div>
+      <div class="candle-flame"></div>
+      <div class="candle-body" style="height:${h}px"></div>
+    </div>`;
+}
+
+// ══════════════════════════════
+//  AUTH
+// ══════════════════════════════
+function switchTab(t) {
+  document.getElementById('tabLogin').classList.toggle('hidden', t !== 'login');
+  document.getElementById('tabRegister').classList.toggle('hidden', t !== 'register');
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', (i === 0) === (t === 'login')));
+}
+
+function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass  = document.getElementById('loginPass').value;
+  const u = users.find(u => u.email === email && u.pass === pass);
+  const msg = document.getElementById('loginMsg');
+  if (!u) { msg.className = 'msg error'; msg.textContent = 'Correo o contraseña incorrectos.'; return; }
+  currentUser = u;
+  localStorage.setItem('lb_session', JSON.stringify(u));
+  openDashboard();
+}
+
+function doRegister() {
+  const name  = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const pass  = document.getElementById('regPass').value;
+  const role  = document.getElementById('regRole').value;
+  const msg   = document.getElementById('registerMsg');
+
+  if (!name || !email || !pass) { msg.className = 'msg error'; msg.textContent = 'Completa todos los campos.'; return; }
+  if (pass.length < 6) { msg.className = 'msg error'; msg.textContent = 'La contraseña debe tener al menos 6 caracteres.'; return; }
+  if (users.find(u => u.email === email)) { msg.className = 'msg error'; msg.textContent = 'Ese correo ya está registrado.'; return; }
+
+  const newUser = { id: 'u' + Date.now(), name, email, pass, role };
+  users.push(newUser); saveUsers();
+  msg.className = 'msg ok'; msg.textContent = '¡Cuenta creada! Ahora inicia sesión.';
+  setTimeout(() => switchTab('login'), 1200);
+}
+
+function doLogout() {
+  currentUser = null;
+  localStorage.removeItem('lb_session');
+  document.getElementById('dashboard').classList.remove('on');
+  document.getElementById('dashboard').style.display = 'none';
+  document.getElementById('authScreen').style.display = 'flex';
+  document.getElementById('bgScene').style.display = 'block';
+}
+
+// ══════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════
+function openDashboard() {
+  document.getElementById('authScreen').style.display = 'none';
+  document.getElementById('bgScene').style.display = 'none';
+  const dash = document.getElementById('dashboard');
+  dash.style.display = 'flex'; dash.classList.add('on');
+
+  document.getElementById('topName').textContent = currentUser.name;
+  const badge = document.getElementById('topBadge');
+  if (currentUser.role === 'admin') {
+    badge.textContent = 'Administrador'; badge.className = 'role-pill role-admin';
+    document.getElementById('adminPanel').classList.remove('hidden');
+    document.getElementById('memberPanel').classList.add('hidden');
+    updateStats();
+  } else {
+    badge.textContent = 'Miembro'; badge.className = 'role-pill role-member';
+    document.getElementById('memberPanel').classList.remove('hidden');
+    document.getElementById('adminPanel').classList.add('hidden');
+    renderMemberBooks();
+  }
+}
+
+// ══════════════════════════════
+//  PANEL TABS
+// ══════════════════════════════
+const adminPanels  = ['addBook', 'manageBooks', 'aiAdmin'];
+const memberPanels = ['catalog', 'aiMember'];
+
+function switchPanel(id) {
+  adminPanels.forEach(p => document.getElementById(p).classList.toggle('hidden', p !== id));
+  document.querySelectorAll('#adminPanel .panel-tab').forEach((b, i) => b.classList.toggle('active', adminPanels[i] === id));
+  if (id === 'manageBooks') renderAdminBooks();
+}
+
+function switchMemberPanel(id) {
+  memberPanels.forEach(p => document.getElementById(p).classList.toggle('hidden', p !== id));
+  document.querySelectorAll('#memberPanel .panel-tab').forEach((b, i) => b.classList.toggle('active', memberPanels[i] === id));
+}
+
+// ══════════════════════════════
+//  LIBROS
+// ══════════════════════════════
+function addBook() {
+  const title   = document.getElementById('bookTitle').value.trim();
+  const author  = document.getElementById('bookAuthor').value.trim();
+  const cat     = document.getElementById('bookCat').value;
+  const year    = document.getElementById('bookYear').value;
+  const desc    = document.getElementById('bookDesc').value.trim();
+  const content = document.getElementById('bookContent').value.trim();
+  const msg     = document.getElementById('addBookMsg');
+
+  if (!title || !author || !desc) { msg.className = 'msg error'; msg.textContent = 'Completa título, autor y descripción.'; return; }
+
+  books.push({ id: 'b' + Date.now(), title, author, cat, year: year || '—', desc, content, addedBy: currentUser.name, addedAt: new Date().toLocaleDateString('es-GT') });
+  saveBooks();
+  msg.className = 'msg ok'; msg.textContent = '✓ Libro agregado al catálogo.';
+  ['bookTitle','bookAuthor','bookYear','bookDesc','bookContent'].forEach(id => document.getElementById(id).value = '');
+  updateStats();
+  setTimeout(() => msg.textContent = '', 3000);
+}
+
+function deleteBook(id) {
+  if (!confirm('¿Eliminar este libro del catálogo?')) return;
+  books = books.filter(b => b.id !== id);
+  saveBooks(); renderAdminBooks(); updateStats();
+}
+
+function updateStats() {
+  document.getElementById('statTotal').textContent = books.length;
+  document.getElementById('statMembers').textContent = users.filter(u => u.role === 'member').length;
+  document.getElementById('statCats').textContent = [...new Set(books.map(b => b.cat))].length;
+}
+
+function renderAdminBooks() {
+  const q = (document.getElementById('adminSearch')?.value || '').toLowerCase();
+  const filtered = books.filter(b => b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q));
+  const grid = document.getElementById('adminBooksGrid');
+  grid.innerHTML = filtered.length ? filtered.map(b => bookCard(b, true)).join('') :
+    `<div class="empty"><span class="ico">📭</span><p>No se encontraron libros</p></div>`;
+}
+
+function renderMemberBooks() {
+  const q   = (document.getElementById('memberSearch')?.value || '').toLowerCase();
+  const cat = document.getElementById('catFilter')?.value || '';
+  const filtered = books.filter(b =>
+    (b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q) || b.cat.toLowerCase().includes(q)) &&
+    (!cat || b.cat === cat)
+  );
+  const grid = document.getElementById('memberBooksGrid');
+  grid.innerHTML = filtered.length ? filtered.map(b => bookCard(b, false)).join('') :
+    `<div class="empty"><span class="ico">📭</span><p>No hay libros aún — pronto habrá nuevas adquisiciones</p></div>`;
+}
+
+function bookCard(b, isAdmin) {
+  const btns = isAdmin
+    ? `<button class="bk-btn bk-read" onclick="openReader('${b.id}')">Ver</button>
+       <button class="bk-btn bk-del" onclick="deleteBook('${b.id}')">Eliminar</button>`
+    : `<button class="bk-btn bk-read" onclick="openReader('${b.id}')">Leer</button>`;
+  return `<div class="book-card">
+    <div class="book-spine"></div>
+    <div class="book-body">
+      <div class="book-title">${b.title}</div>
+      <div class="book-by">${b.author} · ${b.year}</div>
+      <span class="book-tag">${b.cat}</span>
+      <div class="book-excerpt">${b.desc}</div>
+      <div class="book-actions">${btns}</div>
+    </div>
+  </div>`;
+}
+
+// ══════════════════════════════
+//  LECTOR
+// ══════════════════════════════
+function openReader(id) {
+  const b = books.find(b => b.id === id); if (!b) return;
+  document.getElementById('rBarTitle').textContent  = b.title;
+  document.getElementById('rBarAuthor').textContent = b.author;
+  document.getElementById('rTitle').textContent     = b.title;
+  document.getElementById('rMeta').textContent      = `${b.author} · ${b.cat} · ${b.year}`;
+  document.getElementById('rContent').textContent   = b.content || b.desc || 'Sin contenido adicional.';
+  document.getElementById('rTags').innerHTML = `<span class="reader-pg-tag">${b.cat}</span><span class="reader-pg-tag">${b.year}</span>`;
+  document.getElementById('readerScroll').scrollTop = 0;
+  document.getElementById('readerOverlay').classList.add('open');
+}
+
+function closeReader() { document.getElementById('readerOverlay').classList.remove('open'); }
+document.getElementById('readerOverlay').addEventListener('click', e => { if (e.target.id === 'readerOverlay') closeReader(); });
+
+function setSize(s) {
+  const el = document.getElementById('rContent');
+  el.className = 'reader-pg-text' + (s !== 'md' ? ' sz-' + s : '');
+}
+
+// ══════════════════════════════
+//  CHAT IA
+// ══════════════════════════════
+function appendChat(boxId, role, text) {
+  const box = document.getElementById(boxId);
+  const d = document.createElement('div');
+  d.className = `chat-msg ${role}`;
+  d.innerHTML = `<div class="who">${role === 'user' ? 'Tú' : 'Lumina'}</div><div class="text">${text}</div>`;
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+}
+
+async function sendChat(who) {
+  const inputId = who === 'admin' ? 'chatAdminInput'  : 'chatMemberInput';
+  const boxId   = who === 'admin' ? 'chatAdminBox'    : 'chatMemberBox';
+  const btnId   = who === 'admin' ? 'chatAdminBtn'    : 'chatMemberBtn';
+  const input   = document.getElementById(inputId);
+  const msg     = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+  appendChat(boxId, 'user', msg);
+  document.getElementById(btnId).disabled = true;
+  appendChat(boxId, 'ai', '...');
+
+  const catalog = books.map(b => `"${b.title}" de ${b.author} (${b.cat})`).join(', ') || 'catálogo vacío';
+  const system = who === 'admin'
+    ? `Eres un asistente experto en gestión de bibliotecas para el administrador de Lumina. El catálogo actual incluye: ${catalog}. Ayuda con organización, sugerencias de adquisición y mejores prácticas bibliotecarias. Responde en español, de forma concisa y útil.`
+    : `Eres el recomendador de libros de Lumina Biblioteca Virtual. El catálogo disponible incluye: ${catalog}. Recomienda títulos del catálogo cuando sea posible y sugiere otras lecturas relacionadas. Responde en español, con entusiasmo genuino por los libros.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system,
+        messages: [{ role: 'user', content: msg }]
+      })
+    });
+    const data = await res.json();
+    const reply = data.content?.[0]?.text || 'No pude procesar la respuesta.';
+    document.getElementById(boxId).lastChild.querySelector('.text').textContent = reply;
+  } catch (e) {
+    document.getElementById(boxId).lastChild.querySelector('.text').textContent = 'Error de conexión.';
+  }
+  document.getElementById(btnId).disabled = false;
+}
+
+// ══════════════════════════════
+//  RESET
+// ══════════════════════════════
+function resetBooks() {
+  if (!confirm('¿Restaurar los libros por defecto? No se eliminarán los libros que hayas agregado.')) return;
+  DEFAULT_BOOKS.forEach(db => { if (!books.find(b => b.id === db.id)) books.push(db); });
+  saveBooks(); updateStats();
+  alert('✓ Libros por defecto restaurados.');
+}
+
+// ══════════════════════════════
+//  INIT
+// ══════════════════════════════
+function initApp() {
+  if (currentUser) {
+    document.getElementById('authScreen').style.display = 'none';
+    document.getElementById('bgScene').style.display = 'none';
+    openDashboard();
+  } else {
+    document.getElementById('authScreen').style.display = 'flex';
+    document.getElementById('bgScene').style.display = 'block';
+    document.getElementById('dashboard').style.display = 'none';
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initApp);
+} else {
+  initApp();
+}
+</script>
+</body>
+</html>
